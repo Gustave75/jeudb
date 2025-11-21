@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion de Collection de Jeux Vidéo</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuration simple -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#4f46e5',
+                        'secondary': '#10b981',
+                        'danger': '#ef4444',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Style pour les champs de formulaire multiples (arrays) */
+        .array-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        .array-tag-remove {
+            margin-left: 0.5rem;
+            cursor: pointer;
+            color: #ef4444;
+        }
+    </style>
+    <!-- Icônes Font Awesome pour les actions -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body class="bg-gray-100 font-sans p-4 sm:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">Collection de Jeux Vidéo</h1>
+            <p class="text-gray-500">Ajout, Consultation, Modification et Suppression de jeux.</p>
+        </header>
+
+        <!-- Formulaire d'Ajout/Modification -->
+        <div class="bg-white p-6 rounded-xl shadow-lg mb-8 border border-gray-200">
+            <h2 id="form-title" class="text-2xl font-semibold text-gray-700 mb-4">Ajouter un Nouveau Jeu</h2>
+            <form id="game-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input type="hidden" id="game-id">
+
+                <!-- Titre -->
+                <div class="col-span-full">
+                    <label for="titre" class="block text-sm font-medium text-gray-700">Titre *</label>
+                    <input type="text" id="titre" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary p-2 border">
+                </div>
+
+                <!-- Autres champs optionnels -->
+                <div class="col-span-1">
+                    <label for="annee_sortie" class="block text-sm font-medium text-gray-700">Année de Sortie</label>
+                    <input type="number" id="annee_sortie" min="1970" max="2030" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary p-2 border">
+                </div>
+                <div class="col-span-1">
+                    <label for="temps_jeu_heures" class="block text-sm font-medium text-gray-700">Temps de Jeu (heures)</label>
+                    <input type="number" id="temps_jeu_heures" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary p-2 border">
+                </div>
+
+                <!-- Terminé -->
+                <div class="col-span-1 flex items-center">
+                    <input type="checkbox" id="termine" class="h-4 w-4 text-primary rounded border-gray-300 focus:ring-primary mr-2">
+                    <label for="termine" class="text-sm font-medium text-gray-700">Jeu Terminé</label>
+                </div>
+                
+                <!-- Genre (Array Input) -->
+                <div class="col-span-full sm:col-span-1">
+                    <label for="genre-input" class="block text-sm font-medium text-gray-700">Genre(s) *</label>
+                    <div class="flex">
+                        <input type="text" id="genre-input" placeholder="Ajouter un genre (ex: RPG)" class="mt-1 block w-full rounded-l-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary p-2 border">
+                        <button type="button" onclick="addTag('genre')" class="mt-1 bg-secondary text-white p-2 rounded-r-md hover:bg-green-600 transition duration-150">Ajouter</button>
+                    </div>
+                    <div id="genre-tags" class="mt-2 flex flex-wrap min-h-[1.5rem] border border-transparent p-1 rounded-md"></div>
+                </div>
+
+                <!-- Plateforme (Array Input) -->
+                <div class="col-span-full sm:col-span-1">
+                    <label for="plateforme-input" class="block text-sm font-medium text-gray-700">Plateforme(s) *</label>
+                    <div class="flex">
+                        <input type="text" id="plateforme-input" placeholder="Ajouter une plateforme" class="mt-1 block w-full rounded-l-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary p-2 border">
+                        <button type="button" onclick="addTag('plateforme')" class="mt-1 bg-secondary text-white p-2 rounded-r-md hover:bg-green-600 transition duration-150">Ajouter</button>
+                    </div>
+                    <div id="plateforme-tags" class="mt-2 flex flex-wrap min-h-[1.5rem] border border-transparent p-1 rounded-md"></div>
+                </div>
+
+                <!-- Boutons de soumission -->
+                <div class="col-span-full flex justify-end space-x-4 mt-4">
+                    <button type="button" onclick="resetForm()" id="cancel-btn" class="hidden bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Annuler Modif.</button>
+                    <button type="submit" id="submit-btn" class="bg-primary hover:bg-primary-dark text-white font-bold py-2 px-6 rounded-lg transition duration-300 shadow-md">Ajouter à la Collection</button>
+                </div>
+                <div id="form-messages" class="col-span-full text-center p-2 rounded-md hidden"></div>
+            </form>
+        </div>
+
+        <!-- Liste des Jeux -->
+        <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">Liste des Jeux</h2>
+
+            <div id="games-list-loading" class="text-center p-8 hidden">
+                <div class="w-8 h-8 rounded-full border-4 border-gray-200 border-t-primary mx-auto animate-spin"></div>
+                <p class="text-gray-500 mt-2">Chargement des jeux...</p>
+            </div>
+
+            <div id="games-list-container" class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Titre</th>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Plateforme(s)</th>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider text-center">Terminé</th>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="games-table-body" class="bg-white divide-y divide-gray-200">
+                        <!-- Les jeux seront insérés ici -->
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="no-games-message" class="text-center text-gray-500 p-8 hidden">Aucun jeu trouvé. Ajoutez-en un !</p>
+        </div>
+    </div>
+
+    <!-- Script de l'application -->
+    <script>
+        const API_BASE_URL = 'http://localhost:3000/api/games';
+
+        // Variables d'état
+        let currentEditingId = null;
+        let genreTags = [];
+        let plateformeTags = [];
+
+        // Références aux éléments du DOM
+        const form = document.getElementById('game-form');
+        const formTitle = document.getElementById('form-title');
+        const submitBtn = document.getElementById('submit-btn');
+        const cancelBtn = document.getElementById('cancel-btn');
+        const formMessages = document.getElementById('form-messages');
+        const gamesTableBody = document.getElementById('games-table-body');
+        const loadingIndicator = document.getElementById('games-list-loading');
+        const noGamesMessage = document.getElementById('no-games-message');
+
+        // --- Fonctions utilitaires ---
+
+        /**
+         * Affiche un message de succès ou d'erreur.
+         * @param {string} message - Le message à afficher.
+         * @param {boolean} isError - Vrai si c'est une erreur.
+         */
+        function displayMessage(message, isError = false) {
+            formMessages.innerHTML = message;
+            formMessages.className = isError
+                ? 'col-span-full text-center p-2 rounded-md bg-danger/10 text-danger border border-danger'
+                : 'col-span-full text-center p-2 rounded-md bg-secondary/10 text-secondary border border-secondary';
+            formMessages.classList.remove('hidden');
+            setTimeout(() => formMessages.classList.add('hidden'), 5000);
+        }
+
+        /**
+         * Réinitialise le formulaire à l'état d'ajout.
+         */
+        function resetForm() {
+            form.reset();
+            currentEditingId = null;
+            formTitle.textContent = "Ajouter un Nouveau Jeu";
+            submitBtn.textContent = "Ajouter à la Collection";
+            cancelBtn.classList.add('hidden');
+            clearTags();
+        }
+
+        /**
+         * Récupère toutes les valeurs du formulaire.
+         * @returns {object} - L'objet jeu.
+         */
+        function getFormData() {
+            const data = {
+                titre: document.getElementById('titre').value.trim(),
+                genre: genreTags,
+                plateforme: plateformeTags,
+                annee_sortie: parseInt(document.getElementById('annee_sortie').value) || undefined,
+                temps_jeu_heures: parseFloat(document.getElementById('temps_jeu_heures').value) || undefined,
+                termine: document.getElementById('termine').checked,
+            };
+
+            // Filtrer les champs non définis
+            Object.keys(data).forEach(key => (data[key] === undefined) && delete data[key]);
+
+            return data;
+        }
+
+        // --- Gestion des Tags (Arrays) ---
+
+        /**
+         * Ajoute un tag (genre ou plateforme) à la liste.
+         */
+        function addTag(type) {
+            const input = document.getElementById(`${type}-input`);
+            const value = input.value.trim();
+
+            if (value && (type === 'genre' ? !genreTags.includes(value) : !plateformeTags.includes(value))) {
+                if (type === 'genre') {
+                    genreTags.push(value);
+                } else {
+                    plateformeTags.push(value);
+                }
+                input.value = '';
+                renderTags(type);
+            }
+        }
+
+        /**
+         * Supprime un tag de la liste.
+         */
+        function removeTag(type, value) {
+            if (type === 'genre') {
+                genreTags = genreTags.filter(t => t !== value);
+            } else {
+                plateformeTags = plateformeTags.filter(t => t !== value);
+            }
+            renderTags(type);
+        }
+
+        /**
+         * Affiche les tags mis à jour dans le DOM.
+         */
+        function renderTags(type) {
+            const container = document.getElementById(`${type}-tags`);
+            const tags = type === 'genre' ? genreTags : plateformeTags;
+
+            container.innerHTML = tags.map(tag => `
+                <div class="array-tag">
+                    ${tag}
+                    <span class="array-tag-remove" onclick="removeTag('${type}', '${tag}')">
+                        <i class="fas fa-times text-xs"></i>
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        /**
+         * Vide toutes les listes de tags.
+         */
+        function clearTags() {
+            genreTags = [];
+            plateformeTags = [];
+            renderTags('genre');
+            renderTags('plateforme');
+        }
+
+        // --- Fonctions d'API CRUD ---
+
+        /**
+         * Effectue la requête principale à l'API.
+         */
+        async function apiFetch(url, method = 'GET', body = null) {
+            const options = {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            };
+            if (body) {
+                options.body = JSON.stringify(body);
+            }
+
+            const response = await fetch(url, options);
+
+            if (response.status === 204) return {}; // No Content for DELETE
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ message: 'Erreur réseau/serveur' }));
+                const errors = errorData.errors || [errorData.message || 'Erreur inconnue'];
+                const errorMessage = errors.map(err => `<li>${err}</li>`).join('');
+                throw new Error(errorMessage);
+            }
+
+            return response.json();
+        }
+
+        /**
+         * Soumet le formulaire (Ajout/Modification).
+         */
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = getFormData();
+            const method = currentEditingId ? 'PUT' : 'POST';
+            const url = currentEditingId ? `${API_BASE_URL}/${currentEditingId}` : API_BASE_URL;
+
+            try {
+                const result = await apiFetch(url, method, data);
+                displayMessage(`Jeu ${currentEditingId ? 'modifié' : 'ajouté'} avec succès : ${result.titre}`);
+                resetForm();
+                fetchGames(); // Rafraîchir la liste
+            } catch (error) {
+                displayMessage(`Erreur de soumission : <ul>${error.message}</ul>`, true);
+            }
+        });
+
+
+        /**
+         * Charge les données du jeu dans le formulaire pour modification.
+         */
+        async function editGame(id) {
+            try {
+                const game = await apiFetch(`${API_BASE_URL}/${id}`);
+                currentEditingId = id;
+
+                // Remplir les champs
+                document.getElementById('titre').value = game.titre || '';
+                document.getElementById('annee_sortie').value = game.annee_sortie || '';
+                document.getElementById('temps_jeu_heures').value = game.temps_jeu_heures || '';
+                document.getElementById('termine').checked = game.termine || false;
+
+                // Remplir les tags (Arrays)
+                genreTags = game.genre || [];
+                plateformeTags = game.plateforme || [];
+                renderTags('genre');
+                renderTags('plateforme');
+
+                // Mettre à jour l'interface utilisateur pour la modification
+                formTitle.textContent = `Modifier le Jeu: ${game.titre}`;
+                submitBtn.textContent = "Sauvegarder les Modifications";
+                cancelBtn.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            } catch (error) {
+                displayMessage(`Erreur lors du chargement des données.`, true);
+            }
+        }
+
+        /**
+         * Supprime un jeu de la collection.
+         */
+        async function deleteGame(id) {
+            // Utiliser une boîte de dialogue custom dans un environnement réel, mais simple ici
+            if (!confirm("Êtes-vous sûr de vouloir supprimer ce jeu ?")) {
+                return;
+            }
+            try {
+                await apiFetch(`${API_BASE_URL}/${id}`, 'DELETE');
+                displayMessage("Jeu supprimé avec succès.");
+                fetchGames(); // Rafraîchir la liste
+            } catch (error) {
+                displayMessage(`Erreur lors de la suppression du jeu.`, true);
+            }
+        }
+
+        // --- Fonctions de Liste et Affichage ---
+
+        /**
+         * Récupère la liste des jeux depuis l'API et l'affiche.
+         */
+        async function fetchGames() {
+            loadingIndicator.classList.remove('hidden');
+            gamesTableBody.innerHTML = '';
+            noGamesMessage.classList.add('hidden');
+
+            try {
+                const games = await apiFetch(API_BASE_URL);
+                renderGames(games);
+
+            } catch (error) {
+                console.error("Erreur lors de la récupération des jeux:", error);
+                noGamesMessage.textContent = "Impossible de charger les jeux. Assurez-vous que le serveur Node.js est en cours d'exécution.";
+                noGamesMessage.classList.remove('hidden');
+            } finally {
+                loadingIndicator.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Affiche la liste des jeux dans le tableau.
+         */
+        function renderGames(games) {
+            gamesTableBody.innerHTML = '';
+            if (games.length === 0) {
+                noGamesMessage.textContent = "Aucun jeu trouvé. Ajoutez-en un !";
+                noGamesMessage.classList.remove('hidden');
+                return;
+            }
+            noGamesMessage.classList.add('hidden');
+
+            games.forEach(game => {
+                const row = gamesTableBody.insertRow();
+                row.className = 'hover:bg-gray-50 transition duration-150';
+
+                // Titre et Infos
+                row.insertCell().innerHTML = `
+                    <div class="text-sm font-medium text-gray-900">${game.titre}</div>
+                    <div class="text-xs text-gray-500">${(game.genre || []).join(', ')}</div>
+                    <div class="text-xs text-gray-400 mt-1">${game.annee_sortie || 'N/A'} - ${(game.temps_jeu_heures || 0).toFixed(0)}h</div>
+                `;
+
+                // Plateformes
+                row.insertCell().innerHTML = `
+                    <div class="text-sm text-gray-900">
+                        ${(game.plateforme || []).map(p => `<span class="inline-block bg-gray-200 text-gray-700 text-xs font-semibold px-2 py-0.5 rounded-full mr-1">${p}</span>`).join('')}
+                    </div>
+                `;
+
+                // Terminé
+                const termineIcon = game.termine ?
+                    `<i class="fas fa-check-circle text-secondary text-lg" title="Terminé"></i>` :
+                    `<i class="fas fa-times-circle text-gray-300 text-lg" title="Non Terminé"></i>`;
+                row.insertCell().className = 'px-3 py-3 whitespace-nowrap text-center';
+                row.cells[2].innerHTML = termineIcon;
+
+                // Actions
+                row.insertCell().innerHTML = `
+                    <button onclick="editGame('${game.id}')" class="text-indigo-600 hover:text-indigo-900 transition duration-150 mr-2" title="Modifier">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button onclick="deleteGame('${game.id}')" class="text-danger hover:text-red-900 transition duration-150" title="Supprimer">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                `;
+            });
+        }
+
+        // --- Initialisation ---
+        window.onload = () => {
+            fetchGames();
+        };
+    </script>
+
+</body>
+</html>
